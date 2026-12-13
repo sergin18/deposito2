@@ -40,4 +40,10 @@ app.put('/api/admin/products/:id',auth,upload.single('image'),wrap(async(req,res
   const f=fields(req.body,o);if(req.file){f.image=await putImg(req.file);await rmImg(o.image)}
   const {error}=await sb.from('products').update(f).eq('id',o.id);if(error)throw error;res.json({ok:true})}));
 app.delete('/api/admin/products/:id',auth,wrap(async(req,res)=>{const {data:o}=await sb.from('products').select('image').eq('id',req.params.id).maybeSingle();if(o)await rmImg(o.image);await sb.from('products').delete().eq('id',req.params.id);res.json({ok:true})}));
-app.get('/api/admin/users',auth,adminOnly,wrap(async(req,res)=>{const {data}=await
+app.get('/api/admin/users',auth,adminOnly,wrap(async(req,res)=>{const {data}=await sb.from('users').select('id,username,role').order('id');res.json(data)}));
+app.post('/api/admin/users',auth,adminOnly,wrap(async(req,res)=>{const u=String(req.body.username||'').trim(),p=String(req.body.password||'');if(!u||p.length<6)return res.status(400).json({error:'Usuário e senha (mín. 6 caracteres)'});
+  const {error}=await sb.from('users').insert({username:u,hash:bcrypt.hashSync(p,10),role:'staff'});if(error)return res.status(400).json({error:'Usuário já existe'});res.json({ok:true})}));
+app.delete('/api/admin/users/:id',auth,adminOnly,wrap(async(req,res)=>{if(+req.params.id===req.user.id)return res.status(400).json({error:'Não é possível excluir a si mesmo'});await sb.from('users').delete().eq('id',req.params.id);res.json({ok:true})}));
+app.post('/api/admin/password',auth,wrap(async(req,res)=>{const p=String(req.body.password||'');if(p.length<6)return res.status(400).json({error:'Mínimo 6 caracteres'});await sb.from('users').update({hash:bcrypt.hashSync(p,10)}).eq('id',req.user.id);res.json({ok:true})}));
+app.use((e,req,res,next)=>res.status(400).json({error:e.message}));
+module.exports=app;
