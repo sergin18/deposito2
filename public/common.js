@@ -1,0 +1,5 @@
+const WA="5583999920518",CATS=["Cimento","Areia e brita","Tijolos e blocos","Ferragens","Telhas","Tintas","Materiais hidráulicos","Materiais elétricos","Ferramentas","Pisos e revestimentos","Outros materiais"],UN=["unidade","saco","metro","caixa","litro","quilo","lata","barra"];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),R=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const LOGO='<svg width="46" height="34" viewBox="0 0 46 34"><path d="M2 17 23 2l21 15" fill="none" stroke="#e53935" stroke-width="4" stroke-linejoin="round"/><rect x="31" y="3" width="6" height="8" fill="#e53935"/><text x="23" y="31" text-anchor="middle" font-size="13" font-weight="900" fill="#c9a227" font-family="system-ui">NSA</text></svg>';
+async function api(u,o){const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Erro'),{status:r.status});return j}
+const imgTag=p=>p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:'🧱';
